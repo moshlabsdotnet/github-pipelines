@@ -1,0 +1,42 @@
+# Copyright 2026 Mosh Labs
+# SPDX-License-Identifier: Apache-2.0
+
+name: deploy
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        type: string
+        default: develop
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    name: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ inputs.environment }}
+    concurrency:
+      group: deploy-${{ github.repository }}-${{ inputs.environment }}
+      cancel-in-progress: false
+    steps:
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.WORKLOAD_IDENTITY_PROVIDER }}
+      - uses: google-github-actions/get-gke-credentials@v2
+        with:
+          project_id: ${{ vars.CLUSTER_PROJECT }}
+          cluster_name: ${{ vars.CLUSTER_NAME }}
+          location: ${{ vars.CLUSTER_REGION }}
+      - name: rollout
+        env:
+          SERVICE: ${{ vars.CONTEXT_SERVICE }}
+          NAMESPACE: ${{ vars.CONTEXT_ENVIRONMENT }}
+        run: |
+          set -euo pipefail
+          kubectl rollout restart deployment -l "app.kubernetes.io/name=$SERVICE" -n "$NAMESPACE"
+          kubectl rollout status deployment -l "app.kubernetes.io/name=$SERVICE" -n "$NAMESPACE" --timeout=10m
