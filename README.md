@@ -28,6 +28,7 @@ on:
   push:
     branches:
     - trunk
+  workflow_dispatch:
 permissions:
   contents: read
   id-token: write
@@ -35,9 +36,10 @@ jobs:
   build:
     uses: moshlabsdotnet/service-pipelines/.github/workflows/build.yml@v1
     with:
-      tag: develop
+      tag: ${{ github.ref_name }}
   deploy:
     needs: build
+    if: github.event_name == 'push'
     uses: moshlabsdotnet/service-pipelines/.github/workflows/deploy.yml@v1
 ```
 
@@ -59,7 +61,7 @@ jobs:
       tag: ${{ github.ref_name }}
 ```
 
-Service-specific steps go in extra jobs around `build` and `deploy` (`needs: build` gives `needs.build.outputs.image`).
+A push to `trunk` builds `<service>:trunk` and deploys it; a manual run builds `<service>:<branch>` without deploying. Service-specific steps go in extra jobs around `build` and `deploy` (`needs: build` gives `needs.build.outputs.image`).
 
 ## Releasing
 
