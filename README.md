@@ -49,7 +49,7 @@ jobs:
     if: github.event_name == 'push'
     uses: moshlabsdotnet/github-pipelines/.github/workflows/deploy.yml@v1
     with:
-      environment: <account>-<environment>-<service>
+      environment: <account>-<environment>
 ```
 
 `.github/workflows/release.yml`
