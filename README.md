@@ -1,13 +1,17 @@
-# service-pipelines
+# github-pipelines
 
-Reusable GitHub Actions workflows for deploying and releasing Mosh Labs platform services. Testing stays in each service repo.
+Reusable GitHub Actions workflows for Mosh Labs platforms.
+
+## Services
+
+Deploying and releasing services. Testing stays in each service repo.
 
 | Workflow | Does | Inputs |
 |---|---|---|
 | `build.yml` | Builds and pushes `<registry>/<service>:<tag>` and `:<tag>-<sha>`; outputs `image` | `tag` (required), `dockerfile` (`Dockerfile`), `target` (none), `context` (`.`) |
 | `deploy.yml` | Restarts `app.kubernetes.io/name=<service>` deployments in the environment's namespace and waits for rollout | `environment` (`develop`) |
 
-## Variables
+### Variables
 
 Set by `system-platform` (repository) and the service's `github-environment` (environment).
 
@@ -18,7 +22,7 @@ Set by `system-platform` (repository) and the service's `github-environment` (en
 
 The build passes an Artifact Registry access token as BuildKit secret `gar_token`.
 
-## Usage
+### Usage
 
 `.github/workflows/deployment.yml`
 
@@ -34,13 +38,13 @@ permissions:
   id-token: write
 jobs:
   build:
-    uses: moshlabsdotnet/service-pipelines/.github/workflows/build.yml@v1
+    uses: moshlabsdotnet/github-pipelines/.github/workflows/build.yml@v1
     with:
       tag: ${{ github.ref_name }}
   deploy:
     needs: build
     if: github.event_name == 'push'
-    uses: moshlabsdotnet/service-pipelines/.github/workflows/deploy.yml@v1
+    uses: moshlabsdotnet/github-pipelines/.github/workflows/deploy.yml@v1
 ```
 
 `.github/workflows/release.yml`
@@ -56,7 +60,7 @@ permissions:
   id-token: write
 jobs:
   build:
-    uses: moshlabsdotnet/service-pipelines/.github/workflows/build.yml@v1
+    uses: moshlabsdotnet/github-pipelines/.github/workflows/build.yml@v1
     with:
       tag: ${{ github.ref_name }}
 ```
