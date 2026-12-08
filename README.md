@@ -36,6 +36,9 @@ on:
 permissions:
   contents: read
   id-token: write
+concurrency:
+  group: deployment-${{ github.ref_name }}
+  cancel-in-progress: false
 jobs:
   build:
     uses: moshlabsdotnet/github-pipelines/.github/workflows/build.yml@v1
