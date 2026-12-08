@@ -9,7 +9,7 @@ Deploying and releasing services. Testing stays in each service repo.
 | Workflow | Does | Inputs |
 |---|---|---|
 | `build.yml` | Builds and pushes `<registry>/<service>:<tag>` and `:<tag>-<sha>`; outputs `image` | `tag` (required), `dockerfile` (`Dockerfile`), `target` (none), `context` (`.`) |
-| `deploy.yml` | Restarts `app.kubernetes.io/name=<service>` deployments in the environment's namespace and waits for rollout | `environment` (`develop`) |
+| `deploy.yml` | Restarts `app.kubernetes.io/name=<service>` deployments in the environment's namespace and waits for rollout | `environment` (required) |
 
 ### Variables
 
@@ -48,6 +48,8 @@ jobs:
     needs: build
     if: github.event_name == 'push'
     uses: moshlabsdotnet/github-pipelines/.github/workflows/deploy.yml@v1
+    with:
+      environment: <account>-<environment>-<service>
 ```
 
 `.github/workflows/release.yml`

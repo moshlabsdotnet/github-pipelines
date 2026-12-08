@@ -8,7 +8,7 @@ on:
     inputs:
       environment:
         type: string
-        default: develop
+        required: true
 
 permissions:
   contents: read
