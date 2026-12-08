@@ -9,6 +9,9 @@ on:
       environment:
         type: string
         required: true
+      timeout:
+        type: string
+        default: 10m
 
 permissions:
   contents: read
@@ -18,7 +21,7 @@ jobs:
   deploy:
     name: deploy
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     environment: ${{ inputs.environment }}
     concurrency:
       group: deploy-${{ github.repository }}-${{ inputs.environment }}
@@ -36,7 +39,8 @@ jobs:
         env:
           SERVICE: ${{ vars.CONTEXT_SERVICE }}
           NAMESPACE: ${{ vars.CONTEXT_ENVIRONMENT }}
+          TIMEOUT: ${{ inputs.timeout }}
         run: |
           set -euo pipefail
           kubectl rollout restart deployment -l "app.kubernetes.io/name=$SERVICE" -n "$NAMESPACE"
-          kubectl rollout status deployment -l "app.kubernetes.io/name=$SERVICE" -n "$NAMESPACE" --timeout=10m
+          kubectl rollout status deployment -l "app.kubernetes.io/name=$SERVICE" -n "$NAMESPACE" --timeout="$TIMEOUT"
